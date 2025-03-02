@@ -7,10 +7,10 @@ export default function Home() {
       <h1 className="text-4xl font-bold text-center mb-8">Welcome to TCG4Fun</h1>
       <p className="text-center mb-8">Find opponents and organize online Trading Card Game matches with ease!</p>
       <div className="flex justify-center space-x-4">
-        <Link href="/auth/login">
+        <Link href="/login">
           <Button>Log In</Button>
         </Link>
-        <Link href="/auth/register">
+        <Link href="/register">
           <Button variant="outline">Register</Button>
         </Link>
       </div>

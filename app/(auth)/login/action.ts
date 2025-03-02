@@ -33,6 +33,7 @@ export async function loginWithDiscord () {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'discord',
     options: {
+      scopes: 'identify email guilds.join', // Asegúrate de incluir guilds.join
       redirectTo: 'http://localhost:3000/auth/callback',
     },
   })
@@ -46,3 +47,4 @@ export async function loginWithDiscord () {
   }
 
 }
+

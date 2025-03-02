@@ -1,18 +1,14 @@
-
 import Link from "next/link";
 import { Button } from "./Button";
 import { createClient } from "@/utils/supabase/server";
 import DropdownMenu from "./DropDownMenu";
 
-
 export default async function NavBar() {
-
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
-
+  } = await supabase.auth.getUser();
 
   return (
     <nav className="bg-primary text-primary-foreground">
@@ -33,10 +29,10 @@ export default async function NavBar() {
             </>
           ) : (
             <>
-              <Link href="/auth/login">
+              <Link href="/login">
                 <Button variant="ghost">Log In</Button>
               </Link>
-              <Link href="/auth/register">
+              <Link href="/register">
                 <Button variant="secondary">Register</Button>
               </Link>
             </>

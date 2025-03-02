@@ -4,10 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { User } from "@supabase/supabase-js";
 
-
-export default function DropdownMenu({ user } : { user: User }) {
+export default function DropdownMenu({ user }: { user: User }) {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null); 
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -17,9 +16,8 @@ export default function DropdownMenu({ user } : { user: User }) {
     setIsOpen(false);
   };
 
-  // Cerrar el dropdown al hacer clic fuera de él
   useEffect(() => {
-    const handleClickOutside = (event : MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         closeDropdown();
       }
@@ -74,9 +72,9 @@ export default function DropdownMenu({ user } : { user: User }) {
             >
               <button
                 type="submit"
-                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-black"
+                className="w-full text-left px-4 py-2 text-sm text-white-700 hover:bg-gray-100 hover:text-black"
               >
-                Sign Out
+                Cerrar Sesión
               </button>
             </form>
           </div>
