@@ -55,3 +55,27 @@ export async function addUserToDiscordServer() {
     return;
   }
 }
+
+export async function userIsInDiscordServer(discordUserId: string) {
+  try {
+    const response = await fetch(`https://discord.com/api/v10/guilds/${process.env.DISCORD_SERVER_ID}/members/${discordUserId}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bot ${process.env.DISCORD_BOT_TOKEN}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      console.error("Error al verificar si el usuario está en el servidor de Discord:", response.status, response.statusText);
+      const errorData = await response.json();
+      console.error("Detalles del error:", errorData);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Error verificando si el usuario está en el servidor de Discord:", error);
+    return false;
+  }
+}

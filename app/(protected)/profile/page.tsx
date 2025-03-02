@@ -3,14 +3,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/Cart";
 import { useEffect, useState } from "react";
 import { getProfile } from "./action";
-import { User } from "@supabase/supabase-js";
+import { User, Session } from "@supabase/supabase-js";
 
 
 
 export default function ProfilePage() {
 
     
-    const [profile, setProfile] = useState<User | undefined>();
+    const [profile, setProfile] = useState<User | null>(null);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -18,7 +18,7 @@ export default function ProfilePage() {
           
 
           console.log(data);
-        //   setProfile(data);
+          setProfile(data ? data.user : null);
         };
     
         fetchProfile();
@@ -31,20 +31,15 @@ export default function ProfilePage() {
             <CardTitle>User Profile</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* <div className="space-y-4">
+            <div className="space-y-4">
               <div>
-                <strong>Email:</strong> {profile!.email}
+                <strong>Email:</strong> {profile?.email}
               </div>
               <div>
-                <strong>Username:</strong> {profile!.username || "Not set"}
+                <strong>Username:</strong> {profile?.user_metadata?.full_name}
               </div>
-              <div>
-                <strong>Preferred TCG:</strong> {profile!.preferredTCG || "Not set"}
-              </div>
-              <div>
-                <strong>Timezone:</strong> {profile!.timezone || "Not set"}
-              </div>
-            </div> */}
+             
+            </div>
           </CardContent>
         </Card>
       </div>
