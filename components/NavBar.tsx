@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "./Button";
 import { createClient } from "@/utils/supabase/server";
 import DropdownMenu from "./DropDownMenu";
+import { TabNav } from "@radix-ui/themes";
 
 export default async function NavBar() {
   const supabase = await createClient();
@@ -19,6 +20,9 @@ export default async function NavBar() {
         <div className="flex items-center space-x-4">
           {user ? (
             <>
+              <Link href="/admin">
+                <Button variant="ghost">Admin</Button>
+              </Link>
               <Link href="/">
                 <Button variant="ghost">Inicio</Button>
               </Link>
@@ -40,5 +44,8 @@ export default async function NavBar() {
         </div>
       </div>
     </nav>
+
+
+
   );
 };

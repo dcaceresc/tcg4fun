@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/NavBar";
+import { Theme } from "@radix-ui/themes";
 
 
 
@@ -19,8 +20,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body >
+      <Theme>
         <Navbar />
+        
         <main className="min-h-screen bg-background">{children}</main>
+        </Theme>
       </body>
     </html>
   )
