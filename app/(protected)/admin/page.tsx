@@ -1,8 +1,9 @@
-import { BlogManager } from "@/components/admin/BlogManager";
+
 import { RoleManager } from "@/components/admin/RoleManager";
 import { UserManager } from "@/components/admin/UserManager";
 import { serverAuth } from "@/utils/serverAuth";
 import { Box, Tabs, Text } from "@radix-ui/themes";
+import { BlogManager } from "../../../components/admin/BlogManager";
 
 export default async function AdminPage(){
 
