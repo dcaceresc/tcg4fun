@@ -1,14 +1,17 @@
 "use client"
 
-import { fetchUsers } from "@/actions/userActions";
+import { addUser, fetchUsers } from "@/actions/userActions";
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "../Cart";
-import { Button, Table } from "@radix-ui/themes";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../Dialog";
+import { Button, Inset, Select, Table, Dialog, Flex } from "@radix-ui/themes";
+// import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../Dialog";
 import { Input } from "../Input";
+import { fetchRoles } from "@/actions/roleActions";
+// import { Select, SelectContent, SelectItem, SelectTrigger } from "../Select";
 
 export function UserManager(){
   const [users, setUsers] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<any>(null);
 
@@ -16,6 +19,9 @@ export function UserManager(){
     async function loadData() {
       const users = await fetchUsers();
       setUsers(users);
+
+      const roles = await fetchRoles();
+      setRoles(roles);
     }
     loadData();
   }, []);
@@ -29,6 +35,33 @@ export function UserManager(){
     setSelectedUser(null);
     setOpen(true);
   };
+
+
+  const handleSubmit = async (formData : FormData) => { 
+    
+
+    const user = {
+      email: formData.get("email") as string,
+      username: formData.get("username") as string,
+      discordId: formData.get("discordId") as string,
+      roleId: formData.get("roleId") as string,
+    }
+
+    console.log(user);
+
+    try {
+      await addUser(formData);
+    } catch (error) {
+      console.error(error);
+    }
+
+    // if (selectedUser) {
+    //   // await updateUser(selectedUser.id, user);
+    // } else {
+    //   await addUser(user);
+    // }
+
+  }
 
   return (
     <div>
@@ -78,27 +111,47 @@ export function UserManager(){
         </CardContent>
       </Card>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selectedUser ? "Editar Usuario" : "Crear Usuario"}</DialogTitle>
-            <DialogDescription>
-              {selectedUser ? "Edita los datos del usuario." : "Llena los datos para registrar un nuevo usuario."}
-            </DialogDescription>
-          </DialogHeader>
-          <form className="space-y-4">
-            <Input type="text" placeholder="Nombre" defaultValue={selectedUser?.users.username || ''} required />
-            <Input type="email" placeholder="Correo electrónico" defaultValue={selectedUser?.users.email || ''} required />
-            <Input type="password" placeholder="Contraseña" required />
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button color="crimson">Cancelar</Button>
-              </DialogClose>
-              <Button type="submit">Guardar</Button>
-            </DialogFooter>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Content>
+          <Dialog.Title>{selectedUser ? "Editar Usuario" : "Crear Usuario"}</Dialog.Title>
+          <Dialog.Description>
+        {selectedUser ? "Edita los datos del usuario." : "Llena los datos para registrar un nuevo usuario."}
+          </Dialog.Description>
+
+          <form action={handleSubmit} className="space-y-4">
+        <Input type="text" placeholder="Nombre" name="username" defaultValue={selectedUser?.users.username || ''} required />
+        <Input type="email" placeholder="Correo electrónico" name="email" defaultValue={selectedUser?.users.email || ''} required />
+        <Input type="text" placeholder="Discord Id" name="discordId" defaultValue={selectedUser?.users.discordId || ''}  />
+
+        <Inset side="x" my="5">
+          <Select.Root defaultValue={selectedUser?.roles?.id || ''} name="roleId">
+            <Select.Trigger placeholder="Selecciona un rol" />
+            <Select.Content position="popper"  >
+          {roles.map((role) => (
+            <Select.Item key={role.id} value={role.id}>
+              {role.name}
+            </Select.Item>
+          ))}
+            </Select.Content>
+          </Select.Root>
+        </Inset>
+
+
+<Flex gap="3" mt="4" justify="end">
+			<Dialog.Close>
+				<Button variant="soft" color="gray">
+					Cancel
+				</Button>
+			</Dialog.Close>
+			<Dialog.Close>
+				<Button type="submit">Save</Button>
+			</Dialog.Close>
+		</Flex>
+
           </form>
-        </DialogContent>
-      </Dialog>
+        </Dialog.Content>
+      </Dialog.Root>
+
     </div>
   );
 }

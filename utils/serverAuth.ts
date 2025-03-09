@@ -20,8 +20,6 @@ export async function serverAuth(requiredRole?: string) {
         .from(users)
         .leftJoin(roles, eq(users.roleId, roles.id))
         .where(eq(users.email, session.user.email!))
-
-        console.log(session)
     
       if (!user) {
         // If user doesn't exist in Drizzle DB, create them
