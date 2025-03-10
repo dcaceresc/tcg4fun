@@ -1,15 +1,14 @@
-"use client"
+"use client";
 
-import { addUser, fetchUsers } from "@/actions/userActions";
-import { useEffect, useState } from "react"
+import { addUser, deleteUser, fetchUsers, updateUser } from "@/actions/userActions";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../Cart";
 import { Button, Inset, Select, Table, Dialog, Flex } from "@radix-ui/themes";
-// import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../Dialog";
 import { Input } from "../Input";
 import { fetchRoles } from "@/actions/roleActions";
-// import { Select, SelectContent, SelectItem, SelectTrigger } from "../Select";
+import { PencilSquareIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/solid";
 
-export function UserManager(){
+export function UserManager() {
   const [users, setUsers] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
@@ -17,9 +16,7 @@ export function UserManager(){
 
   useEffect(() => {
     async function loadData() {
-      const users = await fetchUsers();
-      setUsers(users);
-
+      await loadUsers();
       const roles = await fetchRoles();
       setRoles(roles);
     }
@@ -36,39 +33,43 @@ export function UserManager(){
     setOpen(true);
   };
 
+  const loadUsers = async () => {
+    const users = await fetchUsers();
+    setUsers(users);
+  };
 
-  const handleSubmit = async (formData : FormData) => { 
-    
-
-    const user = {
-      email: formData.get("email") as string,
-      username: formData.get("username") as string,
-      discordId: formData.get("discordId") as string,
-      roleId: formData.get("roleId") as string,
-    }
-
-    console.log(user);
-
+  const handleSubmit = async (formData: FormData) => {
     try {
-      await addUser(formData);
+      if (selectedUser) {
+        formData.append("id", selectedUser.users.id);
+        await updateUser(selectedUser.users.id, formData);
+      } else {
+        await addUser(formData);
+      }
     } catch (error) {
       console.error(error);
     }
+    await loadUsers();
+  };
 
-    // if (selectedUser) {
-    //   // await updateUser(selectedUser.id, user);
-    // } else {
-    //   await addUser(user);
-    // }
-
-  }
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteUser(id);
+      await loadUsers();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <div>
       <Card className="mb-8">
-        <CardHeader>
+        <CardHeader className="grid grid-cols-2 grid-rows-1 gap-4">
           <CardTitle>Lista de Usuarios</CardTitle>
-          <Button onClick={handleCreate}>Crear Usuario</Button>
+          <Button onClick={handleCreate}>
+            <PlusIcon className="h-6 w-6" />
+            Crear Usuario
+          </Button>
         </CardHeader>
         <CardContent>
           <Table.Root variant="surface">
@@ -86,22 +87,36 @@ export function UserManager(){
                 <Table.Row key={user.id}>
                   <Table.RowHeaderCell>{user.users.username}</Table.RowHeaderCell>
                   <Table.Cell>{user.users.email}</Table.Cell>
-                    <Table.Cell>
+                  <Table.Cell>
                     {user.users.discordId ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-6 w-6 text-green-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-6 w-6 text-red-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     )}
-                    </Table.Cell>
+                  </Table.Cell>
                   <Table.Cell>{user.roles?.name}</Table.Cell>
                   <Table.Cell>
-                    <Button onClick={() => handleEdit(user)}>Editar</Button>
-                    <Button color="crimson" style={{ marginLeft: '8px' }}>
-                      Eliminar
+                    <Button onClick={() => handleEdit(user)}>
+                      <PencilSquareIcon className="h-6 w-6" />  Editar
+                    </Button>
+                    <Button color="crimson" style={{ marginLeft: "8px" }} onClick={() => handleDelete(user.users.id)}>
+                      <XMarkIcon className="h-6 w-6" /> Eliminar
                     </Button>
                   </Table.Cell>
                 </Table.Row>
@@ -115,8 +130,9 @@ export function UserManager(){
         <Dialog.Content>
           <Dialog.Title>{selectedUser ? "Editar Usuario" : "Crear Usuario"}</Dialog.Title>
           <Dialog.Description>
-        {selectedUser ? "Edita los datos del usuario." : "Llena los datos para registrar un nuevo usuario."}
+            {selectedUser ? "Edita los datos del usuario." : "Llena los datos para registrar un nuevo usuario."}
           </Dialog.Description>
+
 
           <form action={handleSubmit} className="space-y-4">
         <Input type="text" placeholder="Nombre" name="username" defaultValue={selectedUser?.users.username || ''} required />
