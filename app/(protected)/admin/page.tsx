@@ -4,6 +4,7 @@ import { UserManager } from "@/components/admin/UserManager";
 import { serverAuth } from "@/utils/serverAuth";
 import { Box, Tabs, Text } from "@radix-ui/themes";
 import { BlogManager } from "../../../components/admin/BlogManager";
+import { TCGManager } from "@/components/admin/TcgManager";
 
 export default async function AdminPage(){
 
@@ -33,6 +34,10 @@ export default async function AdminPage(){
 
                 <Tabs.Content value="roles">
                   <RoleManager />
+                </Tabs.Content>
+
+                <Tabs.Content value="tcg">
+                  <TCGManager />
                 </Tabs.Content>
               </Box>
             </Tabs.Root>

@@ -5,6 +5,8 @@ import { roles, users } from "./schema";
 async function seed(){
     console.log("Seeding database...");
 
+
+
     //Crear roles
     const roleIds = {
         user: crypto.randomUUID(),

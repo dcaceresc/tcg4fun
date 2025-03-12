@@ -1,12 +1,13 @@
 "use client"
 
-import { addBlog, fetchBlogs } from "@/actions/blogActions";
+import { addBlog, deleteBlog, fetchBlogs, updateBlog } from "@/actions/blogActions";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "../Cart";
 import { Button, Dialog, Flex, Inset, Select, Table } from "@radix-ui/themes";
 import ReactQuill from "react-quill-new";
 import 'react-quill-new/dist/quill.snow.css';
 import { Input } from "../Input";
+import { PencilSquareIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/solid";
 
 
 
@@ -31,40 +32,52 @@ export function BlogManager(){
     setOpen(true);
   };
 
+  const handleEdit = (blog: any) => {
+    setSelectedBlog(blog);
+    setValue(blog.content);
+    setOpen(true);
+  }
+
+  const loadBlogs = async () => {
+    const blogs = await fetchBlogs();
+    setBlogs(blogs);
+  }
+
   const handleSubmit = async (formData: FormData) => {
       try {
-        // if (selectedBlog) {
-        //   formData.append("id", blogs.id);
-        //   await updateUser(selectedUser.users.id, formData);
-        // } else {
-        //   await addUser(formData);
-        // }
 
         formData.append("content", value);
 
-        await addBlog(formData);
-
+        if (selectedBlog) {
+          formData.append("id", selectedBlog.id);
+          await updateBlog(selectedBlog.id, formData);
+        } else {
+          await addBlog(formData);
+        }
       } catch (error) {
         console.error(error);
       }
-      // await loadUsers();
+      await loadBlogs();
     };
   
-    // const handleDelete = async (id: string) => {
-    //   try {
-    //     await deleteUser(id);
-    //     await loadUsers();
-    //   } catch (error) {
-    //     console.error(error);
-    //   }
-    // };
+    const handleDelete = async (id: string) => {
+      try {
+        await deleteBlog(id);
+        await loadBlogs();
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
   return (
     <>
     <Card className="mb-8">
     <CardHeader className="grid grid-cols-2 grid-rows-1 gap-4">
       <CardTitle >Lista de Blogs</CardTitle>
-      <Button onClick={handleCreate}>Crear Blog</Button>
+      <Button onClick={handleCreate}>
+      <PlusIcon className="h-6 w-6" />
+        Crear Blog
+      </Button>
     </CardHeader>
     <CardContent>
       <Table.Root variant="surface">
@@ -80,13 +93,17 @@ export function BlogManager(){
       <Table.Row key={blog.id}>
       <Table.RowHeaderCell>{blog.title}</Table.RowHeaderCell>
       <Table.RowHeaderCell>
-        <div dangerouslySetInnerHTML={{ __html: blog.content.split(" ").slice(0, 50).join(" ") + "..." }} />
+        <div>
+          {blog.content.split(" ").slice(0, 50).join(" ") + "..."}
+          </div>
       </Table.RowHeaderCell>
       <Table.Cell>
-      <Button>Editar</Button>
-      <Button color="crimson" style={{ marginLeft: '8px' }}>
-        Eliminar
-      </Button>
+      <Button onClick={() => handleEdit(blog)}>
+                      <PencilSquareIcon className="h-6 w-6" />  Editar
+                    </Button>
+                    <Button color="crimson" style={{ marginLeft: "8px" }} onClick={() => handleDelete(blog.id)}>
+                      <XMarkIcon className="h-6 w-6" /> Eliminar
+                    </Button>
       </Table.Cell>
       </Table.Row>
       ))}
@@ -110,7 +127,7 @@ export function BlogManager(){
       <Dialog.Title>{selectedBlog ? "Editar Blog" : "Crear Blog"}</Dialog.Title>
 
         <form action={handleSubmit}>
-          <Input type="text" placeholder="Titulo" name="title" className="mb-3"  required />
+          <Input type="text" placeholder="Titulo" name="title" className="mb-3"  defaultValue={selectedBlog?.title || ''}  required />
           <ReactQuill theme="snow" value={value} onChange={setValue}  />
           <Flex gap="3" mt="4" justify="end">
 			<Dialog.Close>

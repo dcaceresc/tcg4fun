@@ -15,6 +15,13 @@
       "when": 1741375987041,
       "tag": "0001_needy_dreadnoughts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1741746220005,
+      "tag": "0002_gray_amphibian",
+      "breakpoints": true
     }
   ]
 }

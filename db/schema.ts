@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, timestamp, text } from "drizzle-orm/pg-core"
+import { pgTable, uuid, varchar, timestamp, text, date } from "drizzle-orm/pg-core"
 
 export const users = pgTable("users", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -20,7 +20,7 @@ export const blogs = pgTable("blogs", {
     id: uuid("id").primaryKey().defaultRandom(),
     title: varchar("title", { length: 255 }).notNull(),
     content: text("content"),
-    authorId: uuid("author_id").references(() => users.id),
+    date: date("date").default('now()').notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
 })
@@ -29,7 +29,6 @@ export const tcgs = pgTable("tcgs", {
     id: uuid("id").primaryKey().defaultRandom(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
-    imageUrl: varchar("image_url", { length: 255 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
 })
