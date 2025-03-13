@@ -1,6 +1,6 @@
 'use client'
 
-import { fetchBlogs } from "@/actions/blogActions";
+import { fetchBlogs } from "@/app/(protected)/admin/blogActions";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/Cart";
 import Link from "next/link";

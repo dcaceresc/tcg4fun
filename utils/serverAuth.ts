@@ -20,6 +20,12 @@ export async function serverAuth(requiredRole?: string) {
         .from(users)
         .leftJoin(roles, eq(users.roleId, roles.id))
         .where(eq(users.email, session.user.email!))
+
+      const role = await db
+        .select({ id: roles.id })
+        .from(roles)
+        .where(eq(roles.name, "user"))
+        .then(result => result[0]?.id);
     
       if (!user) {
         // If user doesn't exist in Drizzle DB, create them
@@ -28,7 +34,7 @@ export async function serverAuth(requiredRole?: string) {
           email: session.user.email!,
           username: session.user.user_metadata?.full_name || session.user.email!,
           discordId: session.user.user_metadata?.provider_id,
-          roleId: "88bd373d-f7d7-4482-9fc9-6b892e08bf47"
+          roleId: role,
         })
       } else if (requiredRole && user.roles?.name !== requiredRole) {
         redirect("/unauthorized")

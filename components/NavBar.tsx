@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Button } from "./Button";
 import { createClient } from "@/utils/supabase/server";
 import DropdownMenu from "./DropDownMenu";
-import { TabNav } from "@radix-ui/themes";
 
 export default async function NavBar() {
   const supabase = await createClient();
@@ -10,6 +9,17 @@ export default async function NavBar() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  let userRole = null;
+  if (user) {
+    const { data, error } = await supabase
+    .from("users")
+    .select()
+
+
+    console.log(data);
+    console.log(error);
+  }
 
   return (
     <nav className="bg-primary text-primary-foreground">
@@ -20,9 +30,11 @@ export default async function NavBar() {
         <div className="flex items-center space-x-4">
           {user ? (
             <>
-              <Link href="/admin">
-                <Button variant="ghost">Admin</Button>
-              </Link>
+                {userRole === 'admin' || userRole === 'superadmin' ? (
+                <Link href="/admin">
+                  <Button variant="ghost">Admin</Button>
+                </Link>
+                ) : null}
               <Link href="/">
                 <Button variant="ghost">Inicio</Button>
               </Link>

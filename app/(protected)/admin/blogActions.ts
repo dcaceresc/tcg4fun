@@ -14,9 +14,10 @@ export async function addBlog(formData: FormData) {
   const blog = {
     title: formData.get("title") as string,
     content: formData.get("content") as string,
+    date: formData.get("date") as string,
   };
 
-    await db.insert(blogs).values({ title: blog.title, content: blog.content });
+    await db.insert(blogs).values({ title: blog.title, content: blog.content, date: blog.date });
     revalidatePath('/', 'layout');
 }
 
@@ -25,9 +26,10 @@ export async function updateBlog(id: string, formData: FormData) {
     id: formData.get("id") as string,
     title: formData.get("title") as string,
     content: formData.get("content") as string,
+    date: formData.get("date") as string,
   };
 
-  await db.update(blogs).set({ title: blog.title, content: blog.content }).where(eq(blogs.id, id));
+  await db.update(blogs).set({ title: blog.title, content: blog.content, date: blog.date }).where(eq(blogs.id, id));
   revalidatePath('/', 'layout')
 }
 

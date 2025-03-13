@@ -3,8 +3,6 @@ import postgres from 'postgres'
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
-console.log("DATABASE_URL:", process.env.POSTGRES_URL);
-
 const connectionString = process.env.POSTGRES_URL!
 
 // Disable prefetch as it is not supported for "Transaction" pool mode

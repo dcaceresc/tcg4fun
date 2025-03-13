@@ -47,6 +47,7 @@ async function seed(){
     }
 
     console.log("Seeding completed")
+
 }
 
 seed().catch(console.error)
